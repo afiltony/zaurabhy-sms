@@ -17,6 +17,8 @@ const BUSINESS_LINKS = [
 ];
 
 const LEGAL_LINKS = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Shipping & Returns", href: "/shipping-policy" },
   { label: "Terms of Use", href: "/terms-of-use" },
   { label: "Return Policy", href: "/return-policy" },
 ];
