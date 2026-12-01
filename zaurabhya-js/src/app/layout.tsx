@@ -20,6 +20,9 @@ const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  verification: {
+    google: "l7143GLG8QPsLsOriWK5ejqMIXlN_QzQaCwUxmFiDfQ",
+  },
   title: {
     default: "ZAURABHYA | Premium Kerala Rice & Malabar Tamarind, Farm Direct",
     template: "%s | ZAURABHYA",
