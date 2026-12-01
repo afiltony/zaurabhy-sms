@@ -46,6 +46,12 @@ export const metadata: Metadata = {
   },
 };
 
+const googleTagScript = `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+`;
+
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -71,6 +77,10 @@ export default function RootLayout({
       lang="en"
       className={`${bricolage.variable} ${inter.variable} h-full antialiased scroll-smooth`}
     >
+      <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5N9RZPHR" />
+        <script dangerouslySetInnerHTML={{ __html: googleTagScript }} />
+      </head>
       <body className="min-h-full flex flex-col bg-cream text-ink">
         <script
           type="application/ld+json"
