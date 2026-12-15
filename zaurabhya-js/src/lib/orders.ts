@@ -8,6 +8,16 @@ const ORDERS_FILE = path.join(DATA_DIR, "orders.jsonl");
 export type OrderStatus = "created" | "paid" | "failed";
 export type PaymentMethod = "razorpay" | "payu" | "cod";
 
+/** Packing and delivery progress, set by hand in /admin. Separate from payment status. */
+export const FULFILLMENT_STATUSES = [
+  "pending",
+  "packed",
+  "shipped",
+  "delivered",
+  "cancelled",
+] as const;
+export type FulfillmentStatus = (typeof FULFILLMENT_STATUSES)[number];
+
 export type OrderRecord = {
   id: string;
   orderNumber: string;
@@ -33,8 +43,14 @@ export type OrderRecord = {
   razorpayPaymentId?: string;
   payuTxnId?: string;
   payuPaymentId?: string;
+  fulfillment?: FulfillmentStatus;
+  trackingNumber?: string;
+  adminNote?: string;
   updatedAt: string;
 };
+
+/** An order's latest state plus when it was first placed. */
+export type OrderSummary = OrderRecord & { createdAt: string };
 
 async function appendOrderEvent(record: OrderRecord) {
   await mkdir(DATA_DIR, { recursive: true });
@@ -42,22 +58,54 @@ async function appendOrderEvent(record: OrderRecord) {
   await appendFile(ORDERS_FILE, line, "utf8");
 }
 
-export async function getNextOrderNumber(): Promise<string> {
+async function readOrderEvents(): Promise<OrderRecord[]> {
   let content: string;
   try {
     content = await readFile(ORDERS_FILE, "utf8");
   } catch {
-    content = "";
+    return [];
   }
+  return content
+    .split("\n")
+    .filter((line) => line.trim())
+    .map((line) => JSON.parse(line) as OrderRecord);
+}
 
-  let count = 0;
-  for (const line of content.split("\n")) {
-    if (!line.trim()) continue;
-    const record: OrderRecord = JSON.parse(line);
-    if (record.status === "created") count++;
+export async function getNextOrderNumber(): Promise<string> {
+  // One past the highest number used so far. Counting lines would skip numbers,
+  // because every admin update appends another line for the same order.
+  let highest = 0;
+  for (const record of await readOrderEvents()) {
+    const n = Number(record.orderNumber?.match(/^ORD-(\d+)$/)?.[1]);
+    if (n > highest) highest = n;
   }
+  return `ORD-${String(highest + 1).padStart(4, "0")}`;
+}
 
-  return `ORD-${String(count + 1).padStart(4, "0")}`;
+/** Every order at its latest state, newest first. */
+export async function listOrders(): Promise<OrderSummary[]> {
+  const orders = new Map<string, OrderSummary>();
+  for (const record of await readOrderEvents()) {
+    const createdAt = orders.get(record.id)?.createdAt ?? record.updatedAt;
+    orders.set(record.id, { ...record, createdAt });
+  }
+  return [...orders.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function getOrderSummary(id: string): Promise<OrderSummary | null> {
+  return (await listOrders()).find((order) => order.id === id) ?? null;
+}
+
+/** Admin edits: fulfilment, tracking, note, or marking a COD order as paid. */
+export async function updateOrder(
+  id: string,
+  patch: Partial<Pick<OrderRecord, "status" | "fulfillment" | "trackingNumber" | "adminNote">>,
+) {
+  const existing = await getOrder(id);
+  if (!existing) throw new Error(`Order ${id} not found`);
+  const updated: OrderRecord = { ...existing, ...patch };
+  await appendOrderEvent(updated);
+  return updated;
 }
 
 export async function createOrder(
