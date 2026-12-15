@@ -19,6 +19,10 @@ const FILTERS = {
       (o.status === "paid" || o.paymentMethod === "cod") &&
       ["pending", "packed"].includes(o.fulfillment ?? "pending"),
   },
+  verify: {
+    label: "UPI to verify",
+    match: (o: OrderSummary) => o.status === "created" && Boolean(o.upiReference),
+  },
   unpaid: { label: "Unpaid", match: (o: OrderSummary) => o.status === "created" },
   failed: { label: "Payment failed", match: (o: OrderSummary) => o.status === "failed" },
   ...Object.fromEntries(
@@ -52,6 +56,7 @@ export default async function AdminOrdersPage(props: PageProps<"/admin">) {
   const confirmed = all.filter((o) => o.status === "paid" || o.paymentMethod === "cod");
   const live = confirmed.filter((o) => o.fulfillment !== "cancelled");
   const toShip = all.filter(FILTERS["to-ship"].match).length;
+  const toVerify = all.filter(FILTERS.verify.match).length;
   const stats = [
     { label: "Orders", value: String(all.length) },
     { label: "Confirmed revenue", value: formatInr(live.reduce((sum, o) => sum + o.amount, 0)) },
@@ -72,6 +77,15 @@ export default async function AdminOrdersPage(props: PageProps<"/admin">) {
     <>
       <AdminHeader title="Orders" />
       <AdminBanner notice={params.notice} error={params.error} />
+
+      {toVerify > 0 && (
+        <Link
+          href={href("verify")}
+          className="mb-5 block rounded-xl border border-[#e6c200] bg-[#fff8dc] px-4 py-3 text-sm font-bold text-ink"
+        >
+          {toVerify} UPI payment{toVerify === 1 ? "" : "s"} waiting for you to verify &rarr;
+        </Link>
+      )}
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((stat) => (
@@ -147,6 +161,9 @@ export default async function AdminOrdersPage(props: PageProps<"/admin">) {
                 <td className="px-3 py-3">
                   <StatusBadge status={order.status} />
                   <p className="mt-1 text-xs uppercase text-ink-muted">{order.paymentMethod}</p>
+                  {order.status === "created" && order.upiReference && (
+                    <p className="font-mono text-xs text-ink-soft">UTR {order.upiReference}</p>
+                  )}
                 </td>
                 <td className="px-3 py-3">
                   <StatusBadge status={order.fulfillment ?? "pending"} />

@@ -13,7 +13,6 @@ export type OrderPricing = {
 export async function resolveOrderPricing(
   items: CheckoutInput["items"],
   address: { state: CheckoutInput["state"]; pincode: CheckoutInput["pincode"] },
-  paymentMethod: CheckoutInput["paymentMethod"],
 ): Promise<OrderPricing | { error: string }> {
   let itemsSubtotal = 0;
   for (const item of items) {
@@ -28,7 +27,7 @@ export async function resolveOrderPricing(
     items,
     address.state,
     address.pincode,
-    paymentMethod === "cod",
+    false, // UPI only: no cash-on-delivery surcharge
   );
   if (!shippingQuote) {
     return { error: "Could not calculate shipping" };

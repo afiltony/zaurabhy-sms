@@ -53,17 +53,17 @@ export async function updateOrderAction(form: FormData) {
   redirect(`${back}?notice=${encodeURIComponent("Order updated.")}`);
 }
 
-/** For cash on delivery: records that the cash was received. */
+/** Records that a UPI (or older cash-on-delivery) payment was received. */
 export async function markPaidAction(form: FormData) {
   await requireAdmin();
   const id = text(form, "id", 100);
   const back = `/admin/orders/${encodeURIComponent(id)}`;
   const order = await getOrder(id);
   if (!order) redirect("/admin?error=" + encodeURIComponent("Order not found."));
-  if (order.paymentMethod !== "cod" || order.status === "paid") {
-    redirect(`${back}?error=${encodeURIComponent("Only unpaid cash-on-delivery orders can be marked paid here.")}`);
+  if (!["upi", "cod"].includes(order.paymentMethod) || order.status === "paid") {
+    redirect(`${back}?error=${encodeURIComponent("Only unpaid UPI or cash-on-delivery orders can be marked paid here.")}`);
   }
   await updateOrder(id, { status: "paid" });
   revalidatePath("/admin", "layout");
-  redirect(`${back}?notice=${encodeURIComponent("Marked as paid.")}`);
+  redirect(`${back}?notice=${encodeURIComponent("Marked as paid. The customer now sees the order as confirmed.")}`);
 }

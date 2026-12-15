@@ -77,7 +77,7 @@ export const dealerRegistrationSchema = z.object({
 
 export type DealerRegistrationInput = z.infer<typeof dealerRegistrationSchema>;
 
-export const paymentMethodOptions = ["razorpay", "payu", "cod"] as const;
+export const paymentMethodOptions = ["upi"] as const;
 
 const checkoutObjectSchema = z.object({
   fullName: z.string().trim().min(2, "Your name is required"),

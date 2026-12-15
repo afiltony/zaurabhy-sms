@@ -23,6 +23,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
   if (!order) notFound();
 
   const paymentRef =
+    order.upiReference ??
     order.razorpayPaymentId ?? order.payuPaymentId ?? order.razorpayOrderId ?? order.payuTxnId;
 
   return (
@@ -110,12 +111,27 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[id
               <StatusBadge status={order.status} />
               <span className="uppercase text-ink-muted">{order.paymentMethod}</span>
             </div>
-            {paymentRef && <p className="mt-2 break-all font-mono text-xs text-ink-soft">{paymentRef}</p>}
-            {order.paymentMethod === "cod" && order.status !== "paid" && (
+            {order.upiReference ? (
+              <p className="mt-2 text-ink-soft">
+                Customer&apos;s UPI reference (UTR):{" "}
+                <span className="break-all font-mono font-bold text-ink">{order.upiReference}</span>
+              </p>
+            ) : order.paymentMethod === "upi" && order.status === "created" ? (
+              <p className="mt-2 text-ink-muted">Customer hasn&apos;t entered a UTR yet.</p>
+            ) : (
+              paymentRef && <p className="mt-2 break-all font-mono text-xs text-ink-soft">{paymentRef}</p>
+            )}
+            {order.paymentMethod === "upi" && order.status === "created" && (
+              <p className="mt-2 text-xs text-ink-muted">
+                Check your UPI app or bank statement for ₹{order.amount.toLocaleString("en-IN")} with this
+                reference before marking it paid.
+              </p>
+            )}
+            {["upi", "cod"].includes(order.paymentMethod) && order.status !== "paid" && (
               <form action={markPaidAction} className="mt-3">
                 <input type="hidden" name="id" value={order.id} />
                 <button type="submit" className="rounded-full border border-teal px-4 py-1.5 text-xs font-bold text-[#00686a] hover:bg-teal/10">
-                  Cash received: mark paid
+                  Payment received: mark paid
                 </button>
               </form>
             )}

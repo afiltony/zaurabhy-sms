@@ -27,12 +27,13 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
-  const { items, state, pincode, paymentMethod } = parsed.data;
+  const { items, state, pincode } = parsed.data;
   if (items.some((item) => !getVariant(item.slug, item.variantId))) {
     return NextResponse.json({ error: "Unknown product" }, { status: 400 });
   }
 
-  const quote = await quoteShipping(items, state, pincode, paymentMethod === "cod");
+  // No cash on delivery any more, so never ask couriers for a COD price.
+  const quote = await quoteShipping(items, state, pincode, false);
   if (!quote) {
     return NextResponse.json({ error: "Could not calculate shipping" }, { status: 400 });
   }

@@ -6,7 +6,8 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const ORDERS_FILE = path.join(DATA_DIR, "orders.jsonl");
 
 export type OrderStatus = "created" | "paid" | "failed";
-export type PaymentMethod = "razorpay" | "payu" | "cod";
+/** New orders are always "upi"; the others remain for older saved orders. */
+export type PaymentMethod = "upi" | "razorpay" | "payu" | "cod";
 
 /** Packing and delivery progress, set by hand in /admin. Separate from payment status. */
 export const FULFILLMENT_STATUSES = [
@@ -43,6 +44,8 @@ export type OrderRecord = {
   razorpayPaymentId?: string;
   payuTxnId?: string;
   payuPaymentId?: string;
+  /** 12-digit UPI reference the customer reported after paying. */
+  upiReference?: string;
   fulfillment?: FulfillmentStatus;
   trackingNumber?: string;
   adminNote?: string;
@@ -96,10 +99,10 @@ export async function getOrderSummary(id: string): Promise<OrderSummary | null> 
   return (await listOrders()).find((order) => order.id === id) ?? null;
 }
 
-/** Admin edits: fulfilment, tracking, note, or marking a COD order as paid. */
+/** Admin edits and the customer's UPI reference. Payment status is never set from the browser. */
 export async function updateOrder(
   id: string,
-  patch: Partial<Pick<OrderRecord, "status" | "fulfillment" | "trackingNumber" | "adminNote">>,
+  patch: Partial<Pick<OrderRecord, "status" | "fulfillment" | "trackingNumber" | "adminNote" | "upiReference">>,
 ) {
   const existing = await getOrder(id);
   if (!existing) throw new Error(`Order ${id} not found`);

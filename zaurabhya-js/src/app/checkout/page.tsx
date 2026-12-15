@@ -2,11 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CreditCard, Wallet, Banknote, type LucideIcon } from "lucide-react";
+import { Smartphone, type LucideIcon } from "lucide-react";
 import TextField from "@/components/forms/TextField";
 import SelectField from "@/components/forms/SelectField";
 import { useCart } from "@/lib/cart-context";
@@ -26,21 +25,10 @@ const PAYMENT_METHOD_META: Record<
   (typeof paymentMethodOptions)[number],
   { label: string; description: string; icon: LucideIcon; badge?: string }
 > = {
-  razorpay: {
-    label: "Pay Online",
-    description: "Cards, UPI, Netbanking & wallets via Razorpay",
-    icon: CreditCard,
-    badge: "Recommended",
-  },
-  payu: {
-    label: "PayU",
-    description: "Pay securely via the PayU payment gateway",
-    icon: Wallet,
-  },
-  cod: {
-    label: "Cash on Delivery",
-    description: "Pay in cash when your order arrives",
-    icon: Banknote,
+  upi: {
+    label: "UPI",
+    description: "Google Pay, PhonePe, Paytm, BHIM or any UPI app. Scan the QR or pay to our UPI ID on the next screen.",
+    icon: Smartphone,
   },
 };
 
@@ -143,21 +131,6 @@ function useShippingQuote(
   return { quote, loading: Boolean(requestKey) && live?.key !== requestKey };
 }
 
-function submitPayuForm(action: string, fields: Record<string, string>) {
-  const form = document.createElement("form");
-  form.method = "POST";
-  form.action = action;
-  for (const [name, value] of Object.entries(fields)) {
-    const input = document.createElement("input");
-    input.type = "hidden";
-    input.name = name;
-    input.value = value;
-    form.appendChild(input);
-  }
-  document.body.appendChild(form);
-  form.submit();
-}
-
 export default function CheckoutPage() {
   const { items, subtotal, clear } = useCart();
   const router = useRouter();
@@ -175,12 +148,11 @@ export default function CheckoutPage() {
     formState: { errors },
   } = useForm<FormInput>({
     resolver: zodResolver(checkoutFormSchema),
-    defaultValues: { paymentMethod: "razorpay" },
+    defaultValues: { paymentMethod: "upi" },
   });
 
   const selectedState = useWatch({ control, name: "state" });
   const selectedPaymentMethod = useWatch({ control, name: "paymentMethod" });
-  const isCod = selectedPaymentMethod === "cod";
   const selectedPincode = useWatch({ control, name: "pincode" });
   const { quote: shippingQuote, loading: shippingLoading } = useShippingQuote(
     items,
@@ -195,10 +167,7 @@ export default function CheckoutPage() {
   };
 
   const goToReview = async () => {
-    const fields = isCod
-      ? (["paymentMethod", "poBox", "confirmPhone"] as const)
-      : (["paymentMethod"] as const);
-    if (await trigger(fields)) setStep(3);
+    if (await trigger(["paymentMethod"])) setStep(3);
   };
 
   const onSubmit = async (shipping: FormInput) => {
@@ -233,73 +202,9 @@ export default function CheckoutPage() {
         return;
       }
 
-      if (shipping.paymentMethod === "cod") {
-        clear();
-        router.push(`/order-confirmation/${createData.orderId}`);
-        return;
-      }
-
-      if (shipping.paymentMethod === "payu") {
-        submitPayuForm(createData.payu.action, createData.payu.fields);
-        return;
-      }
-
-      if (!window.Razorpay) {
-        throw new Error("Payment SDK failed to load. Please retry.");
-      }
-
-      const razorpay = new window.Razorpay({
-        key: createData.keyId,
-        amount: createData.amount * 100,
-        currency: createData.currency,
-        name: "ZAURABHYA",
-        description: `Order ${createData.orderNumber}`,
-        order_id: createData.razorpayOrderId,
-        prefill: {
-          name: shipping.fullName,
-          email: shipping.email,
-          contact: shipping.phone,
-        },
-        theme: { color: "#e26d5c" },
-        handler: async (response) => {
-          const verifyRes = await fetch("/api/checkout/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ orderId: createData.orderId, ...response }),
-          });
-          if (!verifyRes.ok) {
-            setErrorMessage("Payment verification failed. Please contact us.");
-            setStatus("error");
-            return;
-          }
-          clear();
-          router.push(`/order-confirmation/${createData.orderId}`);
-        },
-        modal: {
-          ondismiss: () => setStatus("idle"),
-        },
-      });
-      razorpay.on("payment.failed", (response) => {
-        fetch("/api/checkout/payment-failed", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            orderId: createData.orderId,
-            razorpay_order_id: response.error.metadata.order_id,
-            razorpay_payment_id: response.error.metadata.payment_id,
-            code: response.error.code,
-            description: response.error.description,
-            reason: response.error.reason,
-            source: response.error.source,
-            step: response.error.step,
-          }),
-        }).catch(() => {});
-        setErrorMessage(
-          response.error.description || "Payment failed. Please try again.",
-        );
-        setStatus("error");
-      });
-      razorpay.open();
+      // The order is saved unpaid; the customer pays by UPI on the order page.
+      clear();
+      router.push(`/order-confirmation/${createData.orderId}`);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Something went wrong");
       setStatus("error");
@@ -324,7 +229,6 @@ export default function CheckoutPage() {
 
   return (
     <div className="px-4 py-14 sm:px-6 lg:px-8">
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" />
       <div className="mx-auto max-w-4xl">
         <h1 className="font-heading text-3xl font-bold text-ink">Checkout</h1>
 
@@ -477,25 +381,6 @@ export default function CheckoutPage() {
                     )}
                   </fieldset>
 
-                  {isCod && (
-                    <div className="mt-4 space-y-3 rounded-xl border border-border bg-cream/40 p-4">
-                      <p className="text-xs font-semibold text-ink-soft">
-                        Cash on Delivery details
-                      </p>
-                      <TextField
-                        label="PO Box"
-                        {...register("poBox")}
-                        error={errors.poBox?.message}
-                      />
-                      <TextField
-                        label="Re-enter Phone Number"
-                        type="tel"
-                        {...register("confirmPhone")}
-                        error={errors.confirmPhone?.message}
-                      />
-                    </div>
-                  )}
-
                   <button
                     type="button"
                     onClick={goToReview}
@@ -532,7 +417,7 @@ export default function CheckoutPage() {
                     disabled={status === "submitting"}
                     className="mt-4 w-full rounded-full bg-coral py-3.5 text-sm font-bold text-white transition hover:bg-teal disabled:opacity-60"
                   >
-                    {status === "submitting" ? "Processing..." : `Place Order — ₹${total}`}
+                    {status === "submitting" ? "Processing..." : `Place order & pay ₹${total} by UPI`}
                   </button>
 
                   {status === "error" && errorMessage && (
