@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- confirmPhone is only for form validation, not persisted
   const { items, paymentMethod, confirmPhone, ...shipping } = parsed.data;
 
-  const pricing = resolveOrderPricing(items, shipping.state);
+  const pricing = await resolveOrderPricing(items, shipping, paymentMethod);
   if ("error" in pricing) {
     return NextResponse.json({ error: pricing.error }, { status: 400 });
   }

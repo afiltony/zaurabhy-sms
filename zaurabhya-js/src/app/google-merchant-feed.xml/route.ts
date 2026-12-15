@@ -1,10 +1,9 @@
 import { getMerchantListings, paiseToDecimal } from "@/lib/merchant";
-import { getSettingsForDisplay } from "@/lib/prebooking/server";
 import { SITE_URL } from "@/lib/seo";
 
-// Product feed for Google Merchant Center (Google Shopping). Add this URL as a
-// scheduled feed there; prices follow /admin/settings automatically.
-export const revalidate = 300;
+// Product feed for Google Merchant Center (Google Shopping), one item per pack
+// size. Add this URL as a scheduled feed there; prices follow src/data/products.ts.
+export const dynamic = "force-static";
 
 function escapeXml(value: string) {
   return value
@@ -16,13 +15,14 @@ function escapeXml(value: string) {
 }
 
 export async function GET() {
-  const listings = getMerchantListings(await getSettingsForDisplay());
+  const listings = getMerchantListings();
 
   const items = listings
     .map((listing) => {
       const [image, ...moreImages] = listing.images;
       return `    <item>
       <g:id>${escapeXml(listing.id)}</g:id>
+      <g:item_group_id>${escapeXml(listing.groupId)}</g:item_group_id>
       <g:title>${escapeXml(listing.title)}</g:title>
       <g:description>${escapeXml(listing.description)}</g:description>
       <g:link>${escapeXml(listing.url)}</g:link>
@@ -30,13 +30,11 @@ export async function GET() {
 ${moreImages.map((src) => `      <g:additional_image_link>${escapeXml(src)}</g:additional_image_link>`).join("\n")}
       <g:availability>in_stock</g:availability>
       <g:price>${paiseToDecimal(listing.pricePaise)} INR</g:price>
-      <g:unit_pricing_measure>${listing.minQuantityKg} kg</g:unit_pricing_measure>
-      <g:unit_pricing_base_measure>1 kg</g:unit_pricing_base_measure>
       <g:brand>ZAURABHYA</g:brand>
       <g:condition>new</g:condition>
       <g:identifier_exists>no</g:identifier_exists>
       <g:product_type>${escapeXml(listing.productType)}</g:product_type>
-      <g:shipping_weight>${listing.minQuantityKg} kg</g:shipping_weight>
+      <g:shipping_weight>${listing.shippingWeightKg} kg</g:shipping_weight>
       <g:shipping>
         <g:country>IN</g:country>
         <g:price>${paiseToDecimal(listing.shippingPaise)} INR</g:price>

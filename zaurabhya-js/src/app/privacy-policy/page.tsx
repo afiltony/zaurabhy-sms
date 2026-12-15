@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
             <p>You give us the following information when you use our forms:</p>
             <ul className="mt-3 list-disc space-y-1.5 pl-5">
               <li>
-                <strong>Orders and pre-bookings:</strong> your name, phone
+                <strong>Orders:</strong> your name, phone
                 number, email, delivery address, PO Box (for Cash on
                 Delivery), GST number (if you provide one), and the products
                 you order.
@@ -59,8 +59,7 @@ export default function PrivacyPolicyPage() {
               </li>
               <li>
                 <strong>Payments:</strong> the payment method, status, and
-                transaction reference, including the UPI reference you enter
-                for a pre-booking.
+                transaction reference.
               </li>
             </ul>
             <p className="mt-3">
@@ -84,8 +83,7 @@ export default function PrivacyPolicyPage() {
           <Section title="4. Payments">
             <p>
               Online payments are processed by Razorpay or PayU under their
-              own privacy policies, and UPI payments for pre-bookings are made
-              in your own UPI app. You enter card and net banking details with
+              own privacy policies. You enter card and net banking details with
               the payment provider. We do not store your card number, CVV, UPI
               PIN, or net banking password.
             </p>
@@ -94,9 +92,8 @@ export default function PrivacyPolicyPage() {
           <Section title="5. Cookies and similar technologies">
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
-                <strong>Browser storage:</strong> we store your cart, and the
-                progress of a pre-booking, in your browser so that they are
-                not lost as you move between pages.
+                <strong>Browser storage:</strong> we store your cart in your
+                browser so that it is not lost as you move between pages.
               </li>
               <li>
                 <strong>Google Tag Manager and Google Ads:</strong> we use

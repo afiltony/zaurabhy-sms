@@ -49,8 +49,8 @@ export default function ShippingPolicyPage() {
 
           <Section title="3. Dispatch and delivery">
             <p>
-              Orders are sent by courier or parcel service. Pre-booked orders
-              are processed for dispatch after we verify your payment.
+              Orders are sent by courier or parcel service. Prepaid orders
+              are processed for dispatch once your payment is confirmed.
               Delivery time depends on your location and the courier. For an
               estimate for your pincode, please contact us before you order.
             </p>
@@ -58,9 +58,9 @@ export default function ShippingPolicyPage() {
 
           <Section title="4. Payment and Cash on Delivery">
             <p>
-              Cash on Delivery is not available for pre-booked products. For
-              other products, the payment methods available are shown at
-              checkout.
+              You can pay online by card, UPI, net banking or wallet, or
+              choose Cash on Delivery where it is offered. The payment
+              methods available for your order are shown at checkout.
             </p>
           </Section>
 

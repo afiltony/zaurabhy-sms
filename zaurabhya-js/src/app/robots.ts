@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/cart", "/checkout", "/order-confirmation/", "/api/", "/admin"],
+      disallow: ["/cart", "/checkout", "/order-confirmation/", "/api/"],
     },
     sitemap: "https://www.zaurabhya.com/sitemap.xml",
   };

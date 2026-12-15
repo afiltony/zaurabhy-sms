@@ -40,7 +40,7 @@ export default function BlogPage() {
                     <div className="relative h-44 bg-white">
                       <Image
                         src={post.coverImage}
-                        alt={post.title}
+                        alt={post.coverAlt ?? post.title}
                         fill
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                         className="object-cover"

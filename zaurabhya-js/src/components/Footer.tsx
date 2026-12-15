@@ -6,7 +6,7 @@ const EXPLORE_LINKS = [
   { label: "Products", href: "/#products" },
   { label: "Our Farms", href: "/#farms" },
   { label: "Blog", href: "/blog" },
-  { label: "Amazon", href: "#" },
+  { label: "Amazon", href: "https://link.amazon/B010Gv0Aj" },
 ];
 
 const BUSINESS_LINKS = [

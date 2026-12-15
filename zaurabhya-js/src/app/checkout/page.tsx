@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ import SelectField from "@/components/forms/SelectField";
 import { useCart } from "@/lib/cart-context";
 import { getProductBySlug, getVariant } from "@/data/products";
 import { INDIAN_STATES, computeShipping } from "@/data/shipping";
+import type { LiveShippingQuote } from "@/lib/shipping-quote";
 import {
   checkoutFormSchema,
   paymentMethodOptions,
@@ -90,6 +91,58 @@ function StepHeader({
   );
 }
 
+type CartItems = ReturnType<typeof useCart>["items"];
+
+/**
+ * Shipping for the order summary: the built-in estimate straight away, then
+ * the cheapest live courier price from the server once there is a pincode.
+ */
+function useShippingQuote(
+  items: CartItems,
+  state: string | undefined,
+  pincode: string | undefined,
+  paymentMethod: string | undefined,
+) {
+  const estimate = useMemo(() => {
+    const quote = state ? computeShipping(items, state) : null;
+    return quote ? { ...quote, source: "estimate" as const } : null;
+  }, [items, state]);
+
+  const validPincode = pincode && /^[0-9]{6}$/.test(pincode.trim()) ? pincode.trim() : undefined;
+  const requestKey =
+    state && validPincode && items.length > 0
+      ? JSON.stringify({ items, state, pincode: validPincode, paymentMethod })
+      : null;
+  const [live, setLive] = useState<{ key: string; quote: LiveShippingQuote } | null>(null);
+
+  useEffect(() => {
+    if (!requestKey) return;
+    const controller = new AbortController();
+    // Wait for the customer to stop typing before asking.
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/shipping/quote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: requestKey,
+          signal: controller.signal,
+        });
+        if (response.ok) setLive({ key: requestKey, quote: await response.json() });
+      } catch {
+        // Keep showing the estimate; create-order prices shipping itself anyway.
+      }
+    }, 400);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [requestKey]);
+
+  const quote: LiveShippingQuote | null =
+    live && live.key === requestKey ? live.quote : estimate;
+  return { quote, loading: Boolean(requestKey) && live?.key !== requestKey };
+}
+
 function submitPayuForm(action: string, fields: Record<string, string>) {
   const form = document.createElement("form");
   form.method = "POST";
@@ -128,9 +181,12 @@ export default function CheckoutPage() {
   const selectedState = useWatch({ control, name: "state" });
   const selectedPaymentMethod = useWatch({ control, name: "paymentMethod" });
   const isCod = selectedPaymentMethod === "cod";
-  const shippingQuote = useMemo(
-    () => (selectedState ? computeShipping(items, selectedState) : null),
-    [items, selectedState],
+  const selectedPincode = useWatch({ control, name: "pincode" });
+  const { quote: shippingQuote, loading: shippingLoading } = useShippingQuote(
+    items,
+    selectedState,
+    selectedPincode,
+    selectedPaymentMethod,
   );
   const total = subtotal + (shippingQuote?.cost ?? 0);
 
@@ -523,7 +579,15 @@ export default function CheckoutPage() {
                   Shipping
                   {shippingQuote && (
                     <span className="block text-xs text-ink-muted">
-                      {shippingQuote.courier} &middot; {shippingQuote.weightKg} kg
+                      {shippingLoading
+                        ? "Finding the cheapest courier…"
+                        : `${shippingQuote.courier} · ${shippingQuote.weightKg} kg`}
+                      {!shippingLoading && shippingQuote.etaDays
+                        ? ` · ${shippingQuote.etaDays} days`
+                        : ""}
+                      {!shippingLoading && shippingQuote.source === "estimate" && selectedPincode
+                        ? " · estimate"
+                        : ""}
                     </span>
                   )}
                 </span>

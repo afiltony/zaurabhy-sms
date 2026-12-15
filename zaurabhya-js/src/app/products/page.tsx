@@ -4,7 +4,6 @@ import Link from "next/link";
 import PhotoPlaceholder from "@/components/PhotoPlaceholder";
 import ProductCardPurchase from "@/components/ProductCardPurchase";
 import { PRODUCTS } from "@/data/products";
-import { getSettingsForDisplay } from "@/lib/prebooking/server";
 import { withSiteKeywords } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -14,12 +13,7 @@ export const metadata: Metadata = {
   keywords: withSiteKeywords("buy Kerala rice online", "shop Kerala rice and tamarind"),
 };
 
-// Picks up pre-booking price changes made in /admin/settings.
-export const revalidate = 300;
-
-export default async function ProductsPage() {
-  const preBookingSettings = await getSettingsForDisplay();
-
+export default function ProductsPage() {
   return (
     <div className="px-4 py-14 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
@@ -64,7 +58,6 @@ export default async function ProductsPage() {
                 </p>
                 <ProductCardPurchase
                   product={product}
-                  preBookingSettings={preBookingSettings}
                   layout="row"
                 />
               </div>

@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero";
+import ChristmasBanner from "@/components/ChristmasBanner";
 import TrustStrip from "@/components/TrustStrip";
 import Products from "@/components/Products";
 import WhyChooseUs from "@/components/WhyChooseUs";
@@ -10,14 +11,12 @@ import Testimonials from "@/components/Testimonials";
 import BlogPreview from "@/components/BlogPreview";
 import DealerCta from "@/components/DealerCta";
 
-// The product cards show the pre-booking price from /admin/settings.
-export const revalidate = 300;
-
 export default function Home() {
   return (
     <>
       <Hero />
       <TrustStrip />
+      <ChristmasBanner />
       <Products />
       <WhyChooseUs />
       <CustomerType />

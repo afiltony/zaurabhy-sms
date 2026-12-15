@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import PhotoPlaceholder from "@/components/PhotoPlaceholder";
+import BlogArticle from "@/components/BlogArticle";
 import { BLOG_POSTS, getPostBySlug } from "@/data/blog";
+import { blogAlternates } from "@/lib/blog-alternates";
 import { withSiteKeywords } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -20,7 +19,11 @@ export async function generateMetadata(
   return {
     title: post.title,
     description: post.excerpt,
-    keywords: withSiteKeywords("Kerala rice farming blog"),
+    keywords: withSiteKeywords("Kerala rice farming blog", ...(post.keywords ?? [])),
+    alternates: blogAlternates(post, `/blog/${post.slug}`),
+    openGraph: post.coverImage
+      ? { images: [{ url: post.coverImage, alt: post.coverAlt ?? post.title }] }
+      : undefined,
   };
 }
 
@@ -29,52 +32,5 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
-  return (
-    <div className="px-4 py-14 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-2xl">
-        <Link
-          href="/blog"
-          className="text-sm font-semibold text-ink-muted transition hover:text-coral"
-        >
-          &larr; Back to blog
-        </Link>
-
-        <div className="mt-5">
-          <div className="overflow-hidden rounded-2xl border border-border bg-white">
-            {post.coverImage ? (
-              <div className="relative h-72 sm:h-96">
-                <Image
-                  src={post.coverImage}
-                  alt={post.title}
-                  fill
-                  sizes="(min-width: 640px) 640px, 100vw"
-                  className="object-cover"
-                  priority
-                />
-              </div>
-            ) : (
-              <PhotoPlaceholder caption={post.title} className="h-72 sm:h-96" />
-            )}
-          </div>
-
-          <p className="mt-6 text-xs font-semibold text-ink-muted">
-            {new Date(post.date).toLocaleDateString("en-IN", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
-          <h1 className="mt-1 font-heading text-3xl font-bold text-ink sm:text-4xl">
-            {post.title}
-          </h1>
-
-          <div className="mt-5 space-y-4 text-base leading-relaxed text-ink-muted">
-            {post.content.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return <BlogArticle post={post} />;
 }

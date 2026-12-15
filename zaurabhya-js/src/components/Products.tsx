@@ -3,11 +3,7 @@ import Link from "next/link";
 import PhotoPlaceholder from "@/components/PhotoPlaceholder";
 import ProductCardPurchase from "@/components/ProductCardPurchase";
 import { PRODUCTS } from "@/data/products";
-import { getSettingsForDisplay } from "@/lib/prebooking/server";
-
-export default async function Products() {
-  const preBookingSettings = await getSettingsForDisplay();
-
+export default function Products() {
   return (
     <section id="products" className="px-4 pb-5 pt-11 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
@@ -52,7 +48,6 @@ export default async function Products() {
                 </p>
                 <ProductCardPurchase
                   product={product}
-                  preBookingSettings={preBookingSettings}
                   layout="stack"
                 />
               </div>

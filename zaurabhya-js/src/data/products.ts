@@ -26,11 +26,6 @@ export type Product = {
   images: (string | null)[];
   variants: ProductVariant[];
   amazonUrl?: string;
-  /**
-   * Sold only through the bulk pre-booking flow (src/lib/prebooking), never
-   * through the cart / retail checkout. Its price lives in the pre-booking settings.
-   */
-  preBooking?: boolean;
   /** SEO keywords for this product's detail page meta tag. */
   keywords: string[];
 };
@@ -82,7 +77,7 @@ export const PRODUCTS: Product[] = [
     name: "Dosa Rice",
     description: "Perfect texture for crispy, golden dosas.",
     seoDescription:
-      "High-fiber Kerala dosa rice for a healthy breakfast: crispy healthy dosa, soft idli and appam. Pre-book farm-direct from Zaurabhya, delivered across India.",
+      "High-fiber Kerala dosa rice for a healthy breakfast: crispy healthy dosa, soft idli and appam. Buy farm-direct from Zaurabhya, delivered across India.",
     breakfastTerms: true,
     longDescription:
       "Specially selected for its starch content and grind quality, our dosa rice delivers crispy, golden dosas every time — a South Indian breakfast essential.",
@@ -100,7 +95,6 @@ export const PRODUCTS: Product[] = [
       "/products/prpration-dosa-rice.jpg",
     ],
     variants: RICE_VARIANTS,
-    preBooking: true,
     amazonUrl: AMAZON_URL,
     keywords: [
       "dosa rice",
@@ -131,7 +125,6 @@ export const PRODUCTS: Product[] = [
       "/products/malabar-tamarind-high-oil-content.jpg",
       "/products/malabar-tamarind-specs.jpg",
     ],
-    preBooking: true,
     amazonUrl: AMAZON_URL,
     keywords: [
       "kudam puli",
@@ -184,10 +177,6 @@ export function getVariant(
   variantId: string,
 ): ProductVariant | undefined {
   return getProductBySlug(slug)?.variants.find((v) => v.id === variantId);
-}
-
-export function isPreBookingProduct(slug: string): boolean {
-  return Boolean(getProductBySlug(slug)?.preBooking);
 }
 
 export function getDefaultVariant(product: Product): ProductVariant {

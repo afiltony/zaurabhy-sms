@@ -1,5 +1,5 @@
-import { getVariant, isPreBookingProduct } from "@/data/products";
-import { computeShipping } from "@/data/shipping";
+import { getVariant } from "@/data/products";
+import { quoteShipping } from "@/lib/shipping-quote";
 import type { CheckoutInput } from "@/lib/validation";
 
 export type OrderPricing = {
@@ -9,15 +9,14 @@ export type OrderPricing = {
   amount: number;
 };
 
-export function resolveOrderPricing(
+/** Prices an order on the server; the browser's shipping figure is never trusted. */
+export async function resolveOrderPricing(
   items: CheckoutInput["items"],
-  state: CheckoutInput["state"],
-): OrderPricing | { error: string } {
+  address: { state: CheckoutInput["state"]; pincode: CheckoutInput["pincode"] },
+  paymentMethod: CheckoutInput["paymentMethod"],
+): Promise<OrderPricing | { error: string }> {
   let itemsSubtotal = 0;
   for (const item of items) {
-    if (isPreBookingProduct(item.slug)) {
-      return { error: "This product is available by pre-booking only" };
-    }
     const variant = getVariant(item.slug, item.variantId);
     if (!variant) {
       return { error: `Unknown product variant: ${item.slug} / ${item.variantId}` };
@@ -25,7 +24,12 @@ export function resolveOrderPricing(
     itemsSubtotal += variant.price * item.quantity;
   }
 
-  const shippingQuote = computeShipping(items, state);
+  const shippingQuote = await quoteShipping(
+    items,
+    address.state,
+    address.pincode,
+    paymentMethod === "cod",
+  );
   if (!shippingQuote) {
     return { error: "Could not calculate shipping" };
   }
