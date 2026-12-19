@@ -127,6 +127,7 @@ export default function BlogArticle({
                 year: "numeric",
               })}
             </time>
+            {post.author && <> &middot; {post.author}</>}
           </p>
           <h1
             className={`mt-1 text-3xl font-bold leading-snug text-ink sm:text-4xl ${headingFont}`}
@@ -135,18 +136,80 @@ export default function BlogArticle({
           </h1>
 
           <div className="mt-5 space-y-4 text-base leading-relaxed text-ink-muted">
-            {text.content.map((block, index) =>
-              typeof block === "string" ? (
-                <p key={index}>{block}</p>
-              ) : (
-                <h2
-                  key={index}
-                  className={`pt-4 text-xl font-bold text-ink sm:text-2xl ${headingFont}`}
-                >
-                  {block.heading}
-                </h2>
-              ),
-            )}
+            {text.content.map((block, index) => {
+              if (typeof block === "string") return <p key={index}>{block}</p>;
+              if ("heading" in block) {
+                return (
+                  <h2
+                    key={index}
+                    className={`pt-4 text-xl font-bold text-ink sm:text-2xl ${headingFont}`}
+                  >
+                    {block.heading}
+                  </h2>
+                );
+              }
+              if ("list" in block) {
+                const List = block.ordered ? "ol" : "ul";
+                return (
+                  <List
+                    key={index}
+                    className={`space-y-2 ps-6 ${block.ordered ? "list-decimal" : "list-disc"}`}
+                  >
+                    {block.list.map((item, itemIndex) =>
+                      typeof item === "string" ? (
+                        <li key={itemIndex}>{item}</li>
+                      ) : (
+                        <li key={itemIndex}>
+                          {item.text}
+                          <ul className="mt-2 list-[circle] space-y-1 ps-6">
+                            {item.items.map((sub) => (
+                              <li key={sub}>{sub}</li>
+                            ))}
+                          </ul>
+                        </li>
+                      ),
+                    )}
+                  </List>
+                );
+              }
+              return (
+                <div key={index} className="overflow-x-auto rounded-2xl border border-border">
+                  <table className="w-full text-left text-sm">
+                    {block.header && (
+                      <thead className="bg-cream text-ink">
+                        <tr>
+                          {block.header.map((cell, cellIndex) => (
+                            <th key={cellIndex} scope="col" className="px-4 py-3 font-bold">
+                              {cell}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                    )}
+                    <tbody>
+                      {block.table.map((row, rowIndex) => (
+                        <tr key={rowIndex} className="border-t border-border">
+                          {row.map((cell, cellIndex) =>
+                            cellIndex === 0 ? (
+                              <th key={cellIndex} scope="row" className="px-4 py-3 font-normal">
+                                {cell}
+                              </th>
+                            ) : (
+                              <td
+                                key={cellIndex}
+                                className="whitespace-nowrap px-4 py-3 font-semibold text-ink"
+                              >
+                                {cell}
+                              </td>
+                            ),
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })}
           </div>
 
           {post.video && (

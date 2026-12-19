@@ -1,13 +1,30 @@
 import type { BlogLanguageCode, BlogTranslation } from "@/data/blog-languages";
 import { KERALA_PADDY_TRANSLATIONS } from "@/data/blog-translations/kerala-paddy";
+import kuttanadPaddyMl from "@/data/blog-translations/kuttanad-paddy/ml";
 
-/** A paragraph, or `{ heading }` to start a new section. */
-export type BlogBlock = string | { heading: string };
+/** A list item, optionally with its own sub-points. */
+export type BlogListItem = string | { text: string; items: string[] };
+
+/**
+ * A paragraph, `{ heading }` to start a new section, `{ list }` for bullet or
+ * numbered points, or `{ table }` for a small table of rows.
+ */
+export type BlogBlock =
+  | string
+  | { heading: string }
+  | { list: BlogListItem[]; ordered?: boolean }
+  | { table: string[][]; header?: string[] };
 
 export type BlogPost = {
   slug: string;
   title: string;
+  /** Search-result title; falls back to `title`. */
+  seoTitle?: string;
   excerpt: string;
+  /** Search-result description; falls back to `excerpt`. */
+  seoDescription?: string;
+  /** Byline shown next to the date. */
+  author?: string;
   /** Cover photo shown on the listing card and post header. */
   coverImage: string | null;
   /** Describes the cover photo for screen readers; falls back to the title. */
@@ -25,6 +42,80 @@ export type BlogPost = {
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: "kuttanad-paddy-farmers-grow-what-you-eat",
+    title: "Grow what you eat: the paradox of Kuttanad’s paddy farmers",
+    seoTitle: "Why Kuttanad’s paddy farmers sell their rice at ₹31 and buy it back at ₹70",
+    excerpt:
+      "Kuttanad farmers sell every kilo of paddy to the government, then buy rice at the shop. Here is why, and how farmers can grow, eat and sell their own rice.",
+    author: "Thomas",
+    coverImage: null,
+    date: "2026-12-19",
+    content: [
+      "Every season, a Kuttanad farmer puts their own money, their own sweat and their own land into a crop of rice. They plough below sea level, fight the water, fight the pests, and bring in the harvest. Then they sell every last kilo to the government, walk to the shop, and buy rice to eat.",
+      "That is the quiet paradox of Kerala’s rice bowl today. The people who grow our rice no longer eat their own rice. This post looks at why that happens, and what a farmer can do to change it, starting this season.",
+      { heading: "Why Kuttanad grows Uma" },
+      "Walk through Kuttanad today and almost every field you see is Uma. This red rice variety (Mo 16) came out of the Rice Research Station at Moncompu, under Kerala Agricultural University. It covers over 90% of Kuttanad’s paddy land.",
+      "Uma won for a simple reason: it is reliable. A farmer can expect around 2 to 2.5 tonnes per acre in a good season. Even with little manure, uneven fertiliser or a bad pest year, Uma still gives a minimum yield. For a farmer who has borrowed money to plant, that guarantee feels like safety.",
+      "But it is also a trap. Uma has a short, bold grain. It is red rice, but it is not the long Vadi Matta grain that Kerala households prefer, which grows best in Palakkad’s drier climate. Uma is grown to be sold in bulk, by weight, and not to be eaten at the farmer’s own table. In the last three years this pattern has only grown stronger.",
+      { heading: "Sell at 31, buy back at 70" },
+      "The government buys paddy at a fixed price. Until this season it was about ₹30 a kilo, and in November 2026 Kerala raised it to ₹31 a kilo. The same family then buys rice at the shop for ₹60 to ₹70 a kilo, all year round.",
+      "Here is what that looks like for a family of four that eats about 30 kg of rice a month.",
+      {
+        header: ["", "Amount"],
+        table: [
+          ["Rice the family eats in a year", "about 360 kg"],
+          ["Paddy needed to make that rice (about 65% milling recovery)", "about 550 kg"],
+          ["What that paddy earns if sold to the government at ₹31/kg", "about ₹17,000"],
+          ["What the family pays for the same rice at ₹70/kg", "about ₹25,200"],
+        ],
+      },
+      "That is a loss of around ₹8,000 a year, before counting the better taste and freshness of your own rice. It is also only boiled rice. Add the raw rice a family buys for dosa, idli and appam, and the gap grows further. The farmer is paying twice: once to grow the rice, and again to eat it.",
+      { heading: "The loading charges and the “bitter rice” story" },
+      "When I asked an older farmer why families stopped eating their own harvest, the answer had two parts. The first is Uma itself. The second is less visible: the labour around the harvest.",
+      "Workers who load and unload paddy onto trucks and country boats (vallam) are paid by the kilo. Take a farmer with 10 acres. At 2,000 kg an acre, that is 20,000 kg of paddy, and every one of those kilos earns a loading charge. Each sack a farmer keeps for the family is a sack nobody gets paid to carry.",
+      "So a story spreads at harvest time: fresh rice from these fields is bitter, it is not good to eat, sell it all. Farmers who have put their own savings into the crop end up believing they cannot eat it. Nobody chooses this. It is a habit pushed onto farmers by the way the system pays everyone around them.",
+      "In the older days, Kuttanad families kept their own paddy, parboiled it at home and ate it through the year. Nothing about the soil has changed. Only the habit has.",
+      { heading: "What a Kuttanad farmer can do this season" },
+      "My suggestion to every farmer is simple: grow your own food first. You eat rice 360 days a year. Every kilo you keep is a kilo you don’t buy at ₹70.",
+      {
+        ordered: true,
+        list: [
+          "Keep a year’s rice for your family. Set aside enough paddy for your household and closest relatives before the rest goes to procurement. Parboil some for daily boiled rice, and keep some raw for dosa, idli and appam.",
+          "Make value-added products. Turn part of your harvest into beaten rice (aval), rice flour for appam and puttu, or dosa and idli rice. Use them at home first, then sell the surplus to neighbours, local shops or online. A kilo of rice flour sells for far more than a kilo of paddy.",
+          {
+            text: "Experiment with seeds on a small plot. If you have a slightly higher field (kandam) that drains well, try something different there.",
+            items: [
+              "Basmati: it may not suit our climate, but even 50 kg is enough for the biryani rice your family keeps buying.",
+              "Traditional red rices: Njavara and Rakthashali are low-yield but high-value. They fetch a premium and are prized for health.",
+            ],
+          },
+          "Use good practices on your own plot. Grain you will eat deserves careful drying, clean storage and less chemical spraying. That care is also what makes it worth selling at a better price.",
+        ],
+      },
+      { heading: "Eat what you grow" },
+      "This is the situation of Kuttanad’s farmers today. They grow rice below sea level with enormous skill, and then buy it back at more than double the price. The fix does not need a new scheme. It starts with one family keeping one year’s rice.",
+      "At Zaurabhya, we believe the person who grows rice should be the first to enjoy it. If you are a farmer ready to keep your harvest, or a family who wants honest rice straight from the field, we would love to hear from you.",
+      { heading: "Sources" },
+      {
+        list: [
+          "Keralam raises paddy procurement price to ₹31 per kg, Onmanorama, 7 Nov 2026",
+          "Why some farmers in Kuttanad are shifting to new rice varieties",
+          "Uma (MO 16) and Revathy (MO 17), Journal of Tropical Agriculture, KAU",
+        ],
+      },
+    ],
+    keywords: [
+      "Kuttanad paddy farmers",
+      "Kerala rice farmers",
+      "Uma rice",
+      "paddy procurement price Kerala",
+      "value-added rice products",
+      "dosa rice",
+      "Njavara rice",
+    ],
+    translations: { ml: kuttanadPaddyMl },
+  },
   {
     slug: "kerala-paddy-farmers-drum-seeder-drone-technology",
     title: "Drum Seeders, Drones and the Courage to Change: The Real Struggle of Kerala's Paddy Farmers",

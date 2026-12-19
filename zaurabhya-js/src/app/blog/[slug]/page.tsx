@@ -17,8 +17,8 @@ export async function generateMetadata(
   if (!post) return {};
 
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: post.seoTitle ?? post.title,
+    description: post.seoDescription ?? post.excerpt,
     keywords: withSiteKeywords("Kerala rice farming blog", ...(post.keywords ?? [])),
     alternates: blogAlternates(post, `/blog/${post.slug}`),
     openGraph: post.coverImage
