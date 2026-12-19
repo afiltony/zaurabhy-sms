@@ -28,6 +28,20 @@ export type Product = {
   amazonUrl?: string;
   /** SEO keywords for this product's detail page meta tag. */
   keywords: string[];
+  /**
+   * Genuine customer reviews shown in the product's structured data (rating, reviewCount).
+   * Only add reviews you actually received; Google penalises invented ones.
+   */
+  reviews?: ProductReview[];
+};
+
+export type ProductReview = {
+  author: string;
+  /** 1–5 */
+  rating: number;
+  body: string;
+  /** ISO date, e.g. "2026-12-01" */
+  date?: string;
 };
 
 const AMAZON_URL = "https://link.amazon/B010Gv0Aj";

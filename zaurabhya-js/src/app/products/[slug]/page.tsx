@@ -37,6 +37,9 @@ export default async function ProductPage(
   if (!product) notFound();
 
   const listings = toMerchantListings(product);
+  const reviews = product.reviews ?? [];
+  // Prices are reviewed yearly; keep the offer valid until the end of next year.
+  const priceValidUntil = `${new Date().getFullYear() + 1}-12-31`;
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -57,6 +60,7 @@ export default async function ProductPage(
       url: listing.url,
       priceCurrency: "INR",
       price: paiseToDecimal(listing.pricePaise),
+      priceValidUntil,
       availability: "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: "ZAURABHYA" },
@@ -76,6 +80,24 @@ export default async function ProductPage(
         merchantReturnLink: `${SITE_URL}/return-policy`,
       },
     })),
+    // Ratings only appear once the product has real reviews in src/data/products.ts.
+    ...(reviews.length > 0 && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: (
+          reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+        ).toFixed(1),
+        reviewCount: reviews.length,
+        bestRating: 5,
+      },
+      review: reviews.map((r) => ({
+        "@type": "Review",
+        author: { "@type": "Person", name: r.author },
+        ...(r.date && { datePublished: r.date }),
+        reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
+        reviewBody: r.body,
+      })),
+    }),
   };
 
   return (
