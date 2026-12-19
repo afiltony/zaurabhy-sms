@@ -6,8 +6,10 @@ import { BLOG_POSTS } from "@/data/blog";
 import { withSiteKeywords } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Blog",
-  description: "Stories from our farms, recipes, and rice know-how.",
+  title: { absolute: "Kerala Rice Recipes & Farm Stories | Zaurabhya Blog" },
+  description:
+    "Kerala recipes for dosa, appam and fish curry, tips on choosing rice, and stories from our paddy farms.",
+  alternates: { canonical: "/blog" },
   keywords: withSiteKeywords("Kerala rice farming blog", "Kerala rice recipes"),
 };
 

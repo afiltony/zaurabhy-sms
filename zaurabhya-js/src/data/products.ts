@@ -12,6 +12,10 @@ export type ProductVariant = {
 export type Product = {
   slug: string;
   name: string;
+  /** Page heading (H1) on the product page; falls back to `name`. */
+  heading?: string;
+  /** Full search-result title, used as-is (no " | ZAURABHYA" suffix); falls back to `name`. */
+  seoTitle?: string;
   description: string;
   /** Search-result description for the product page; falls back to one built from `description`. */
   seoDescription?: string;
@@ -89,9 +93,11 @@ export const PRODUCTS: Product[] = [
   {
     slug: "dosa-rice",
     name: "Dosa Rice",
+    heading: "Idli & Dosa Rice",
+    seoTitle: "Idli & Dosa Rice, High-Fiber Kerala Rice | Zaurabhya",
     description: "Perfect texture for crispy, golden dosas.",
     seoDescription:
-      "High-fiber Kerala dosa rice for a healthy breakfast: crispy healthy dosa, soft idli and appam. Buy farm-direct from Zaurabhya, delivered across India.",
+      "High-fiber Kerala raw rice for crispy dosa, soft idli and lacy appam. Grown on our own farms, FSSAI certified. Buy online, delivered across India.",
     breakfastTerms: true,
     longDescription:
       "Specially selected for its starch content and grind quality, our dosa rice delivers crispy, golden dosas every time — a South Indian breakfast essential.",
@@ -122,6 +128,9 @@ export const PRODUCTS: Product[] = [
   {
     slug: "malabar-tamarind",
     name: "Malabar Tamarind (Kudampuli)",
+    seoTitle: "Kudampuli (Malabar Tamarind), Sun-Dried | Zaurabhya",
+    seoDescription:
+      "Sun-dried kudampuli (Malabar tamarind) from our own Kerala farms, the souring agent for fish curry. FSSAI certified. Buy online, delivered across India.",
     description:
       "Naturally sun-dried on our own farms — the soul of Kerala fish curry.",
     longDescription:

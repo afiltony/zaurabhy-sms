@@ -23,8 +23,9 @@ export async function generateMetadata(
   const breakfastKeywords = product.breakfastTerms ? REGIONAL_BREAKFAST_KEYWORDS : [];
 
   return {
-    title: product.name,
+    title: product.seoTitle ? { absolute: product.seoTitle } : product.name,
     description: product.seoDescription ?? product.description,
+    alternates: { canonical: `/products/${product.slug}` },
     keywords: withSiteKeywords(...product.keywords, ...breakfastKeywords),
   };
 }
@@ -115,7 +116,7 @@ export default async function ProductPage(
         </Link>
 
         <h1 className="mt-5 font-heading text-3xl font-bold text-ink sm:text-4xl">
-          {product.name}
+          {product.heading ?? product.name}
         </h1>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">

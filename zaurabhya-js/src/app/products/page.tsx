@@ -7,9 +7,10 @@ import { PRODUCTS } from "@/data/products";
 import { withSiteKeywords } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Shop",
+  title: { absolute: "Buy Kerala Rice & Malabar Tamarind Online | Zaurabhya" },
   description:
-    "Shop premium Kerala rice varieties and Malabar tamarind, direct from our own farms.",
+    "Shop Kerala idli, dosa and appam rice and sun-dried kudampuli, grown on our own farms. FSSAI certified, delivered across India.",
+  alternates: { canonical: "/products" },
   keywords: withSiteKeywords("buy Kerala rice online", "shop Kerala rice and tamarind"),
 };
 
