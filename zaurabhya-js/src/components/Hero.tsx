@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import HeroVideo from "@/components/HeroVideo";
 
 const HIGHLIGHTS = [
   "High Fiber Raw Rice",
@@ -22,6 +23,7 @@ export default function Hero() {
         sizes="100vw"
         className="object-cover"
       />
+      <HeroVideo />
       <div className="absolute inset-0 bg-gradient-to-r from-[#1c2018]/85 via-[#1c2018]/55 to-[#1c2018]/5" />
 
       <div className="relative flex min-h-[560px] max-w-2xl flex-col justify-center px-6 py-14 sm:px-10 sm:py-16">
