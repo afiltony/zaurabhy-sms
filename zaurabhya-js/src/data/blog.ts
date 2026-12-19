@@ -48,8 +48,12 @@ export const BLOG_POSTS: BlogPost[] = [
     seoTitle: "Why Kuttanad’s paddy farmers sell their rice at ₹31 and buy it back at ₹70",
     excerpt:
       "Kuttanad farmers sell every kilo of paddy to the government, then buy rice at the shop. Here is why, and how farmers can grow, eat and sell their own rice.",
+    seoDescription:
+      "Why do Kerala farmers never eat the rice they grow? Kuttanad farmers sell paddy at ₹31 and buy rice at ₹70. How to grow rice for your own family and sell the rest.",
     author: "Thomas",
-    coverImage: null,
+    coverImage: "/blog/kuttanad-paddy/kerala-red-rice-bowl.jpg",
+    coverAlt:
+      "A wooden bowl heaped with Kerala red rice, a mix of red, brown and white grains, the kind of rice farmers can grow and eat at home",
     date: "2026-12-19",
     content: [
       "Every season, a Kuttanad farmer puts their own money, their own sweat and their own land into a crop of rice. They plough below sea level, fight the water, fight the pests, and bring in the harvest. Then they sell every last kilo to the government, walk to the shop, and buy rice to eat.",
@@ -96,6 +100,13 @@ export const BLOG_POSTS: BlogPost[] = [
       { heading: "Eat what you grow" },
       "This is the situation of Kuttanad’s farmers today. They grow rice below sea level with enormous skill, and then buy it back at more than double the price. The fix does not need a new scheme. It starts with one family keeping one year’s rice.",
       "At Zaurabhya, we believe the person who grows rice should be the first to enjoy it. If you are a farmer ready to keep your harvest, or a family who wants honest rice straight from the field, we would love to hear from you.",
+      { heading: "Questions farmers ask" },
+      "Why do Kerala farmers never eat the rice they grow?",
+      "Most Kuttanad farmers grow Uma, a high-yield variety grown to be sold by weight, and sell every kilo to the government at ₹31. Loading labour is paid per kilo, and a harvest-time story that fresh rice is “bitter” keeps families from holding any back. So many Kerala farmers never eat their own rice and buy it at the shop for ₹60 to ₹70 a kilo.",
+      "How much rice should a farmer grow for their own family?",
+      "A family of four eats about 360 kg of rice a year. That needs about 550 kg of paddy, roughly a quarter of an acre of Uma in a good Kuttanad season. Keep that much before the rest goes to procurement.",
+      "Can I grow rice for my own home in Kerala?",
+      "Yes. Even a small, well-drained plot can grow enough for a family. Traditional varieties like Njavara and Rakthashali give less but are prized for taste and health, and grain you plan to eat should be dried carefully and stored clean.",
       { heading: "Sources" },
       {
         list: [
@@ -106,6 +117,11 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
     keywords: [
+      "grow rice",
+      "Kerala farmer never eat rice",
+      "why Kerala farmers don't eat their own rice",
+      "grow your own rice Kerala",
+      "Kerala red rice",
       "Kuttanad paddy farmers",
       "Kerala rice farmers",
       "Uma rice",

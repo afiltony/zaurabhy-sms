@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import BlogArticle from "@/components/BlogArticle";
 import { BLOG_POSTS, getPostBySlug } from "@/data/blog";
 import { blogAlternates } from "@/lib/blog-alternates";
-import { withSiteKeywords } from "@/lib/seo";
+import { SITE_URL, withSiteKeywords } from "@/lib/seo";
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }));
@@ -32,5 +32,29 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
-  return <BlogArticle post={post} />;
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.seoTitle ?? post.title,
+    description: post.seoDescription ?? post.excerpt,
+    ...(post.coverImage ? { image: `${SITE_URL}${post.coverImage}` } : {}),
+    datePublished: post.date,
+    author: { "@type": "Person", name: post.author ?? "Zaurabhya" },
+    publisher: { "@type": "Organization", name: "Zaurabhya", url: SITE_URL },
+    mainEntityOfPage: url,
+    url,
+    inLanguage: "en",
+    ...(post.keywords?.length ? { keywords: post.keywords.join(", ") } : {}),
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <BlogArticle post={post} />
+    </>
+  );
 }
